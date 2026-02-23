@@ -1,0 +1,118 @@
+﻿@model SmartHomes.ViewModels.UserEditProfileViewModel
+
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<div class="dashboard-wrapper">
+    @await Html.PartialAsync("_DashboardSidebar")
+
+    <main class="dashboard-main">
+        <div class="page-header">
+            <h1 class="page-title">Edit Profile</h1>
+            <p class="page-subtitle">Update your personal information</p>
+        </div>
+
+        <div class="form-container">
+            <form class="edit-form"
+                  asp-controller="UserDashboard"
+                  asp-action="EditProfile"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <!-- PROFILE IMAGE -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Profile Picture</h3>
+
+                    <div class="avatar-upload-section">
+                        <div class="current-avatar">
+                            <img src="@(Model.ExistingProfileImagePath ?? "https://ui-avatars.com/api/?name=User")"
+                                 class="edit-avatar"
+                                 alt="Profile Image" />
+                        </div>
+
+                        <div class="avatar-upload-controls">
+                            <label class="btn-upload">
+                                Upload New Photo
+                                <input asp-for="ProfileImage" type="file" class="file-input" accept="image/*" />
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PERSONAL INFO -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Personal Information</h3>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Full Name <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="FullName" class="form-input" />
+                        <span asp-validation-for="FullName"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Email Address <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Email" class="form-input" />
+                        <span asp-validation-for="Email"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Phone Number <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="PhoneNumber" class="form-input" />
+                        <span asp-validation-for="PhoneNumber"></span>
+                    </div>
+
+                </div>
+
+                <!-- ADDRESS -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Address</h3>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Province <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Province" class="form-input" />
+                            <span asp-validation-for="Province"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                District <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="District" class="form-input" />
+                            <span asp-validation-for="District"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            City <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="City" class="form-input" />
+                        <span asp-validation-for="City"></span>
+                    </div>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">
+                        Save Changes
+                    </button>
+
+                    <a href="@Url.Action("MyProfile", "UserDashboard")" class="btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </main>
+</div>

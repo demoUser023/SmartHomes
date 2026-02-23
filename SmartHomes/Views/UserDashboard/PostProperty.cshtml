@@ -1,0 +1,151 @@
+﻿@model SmartHomes.ViewModels.PostHomeViewModel
+
+@{
+    ViewData["Title"] = "Post Property";
+}
+
+<div class="dashboard-wrapper">
+    @await Html.PartialAsync("_DashboardSidebar")
+
+    <main class="dashboard-main">
+        <div class="page-header">
+            <h1 class="page-title">Post New Property</h1>
+            <p class="page-subtitle">Fill in the details to list your Home</p>
+        </div>
+
+        <div class="form-container">
+            <form asp-action="PostProperty"
+                  asp-controller="UserDashboard"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="property-form">
+
+                <!-- ================= BASIC INFO ================= -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Basic Information</h3>
+
+                    <div class="form-group">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-input"
+                               placeholder="Luxury Villa with Ocean View" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Listing Type</label>
+                        <select asp-for="IsForRent" class="form-select">
+                            <option value="">Select type</option>
+                            <option value="false">For Sale</option>
+                            <option value="true">For Rent</option>
+                        </select>
+                        <span asp-validation-for="IsForRent" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description"
+                                  class="form-textarea"
+                                  rows="5"
+                                  placeholder="Describe your property in detail..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- ================= PROPERTY DETAILS ================= -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Property Details</h3>
+
+                    <div class="form-row form-row-3">
+                        <div class="form-group">
+                            <label asp-for="Price" class="form-label"></label>
+                            <input asp-for="Price" class="form-input" placeholder="150000" />
+                            <span asp-validation-for="Price" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="AreaSize" class="form-label"></label>
+                            <input asp-for="AreaSize" class="form-input" placeholder="2500" />
+                            <span asp-validation-for="AreaSize" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Bedrooms" class="form-label"></label>
+                            <input asp-for="Bedrooms" class="form-input" placeholder="3" />
+                            <span asp-validation-for="Bedrooms" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row form-row-3">
+                        <div class="form-group">
+                            <label asp-for="Bathrooms" class="form-label"></label>
+                            <input asp-for="Bathrooms" class="form-input" placeholder="2" />
+                            <span asp-validation-for="Bathrooms" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= LOCATION ================= -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Location</h3>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="Province" class="form-label"></label>
+                            <input asp-for="Province" class="form-input" placeholder="Bagmati" />
+                            <span asp-validation-for="Province" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="District" class="form-label"></label>
+                            <input asp-for="District" class="form-input" placeholder="Kathmandu" />
+                            <span asp-validation-for="District" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Area" class="form-label"></label>
+                            <input asp-for="Area" class="form-input" placeholder="Basantapur" />
+                            <span asp-validation-for="Area" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= PHOTOS ================= -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Photos</h3>
+
+                    <div class="form-group">
+                        <label asp-for="Images" class="form-label">Upload Images</label>
+                        <div class="file-upload-area">
+                            <p>Click to upload or drag and drop</p>
+                            <span>PNG, JPG up to 10MB</span>
+                            <input asp-for="Images"
+                                   type="file"
+                                   class="file-input"
+                                   accept="image/*"
+                                   multiple />
+                        </div>
+                        <span asp-validation-for="Images" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- ================= ACTIONS ================= -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">
+                        Publish Property
+                    </button>
+
+                    <a asp-action="Dashboard"
+                       asp-controller="UserDashboard"
+                       class="btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

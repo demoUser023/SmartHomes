@@ -1,0 +1,275 @@
+﻿@model SmartHomes.ViewModels.HomePageViewModel
+
+<link href="~/css/Index.css" rel="stylesheet" />
+<section class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="hero-text text-center mb-5" data-aos="fade-up">
+                        <h1 class="hero-title">Find Your Dream Home</h1>
+                        <p class="hero-subtitle">Discover the perfect place to call home from thousands of listings</p>
+                    </div>
+
+                    <!-- SEARCH BAR -->
+                    <div class="search-container" data-aos="fade-up" data-aos-delay="200">
+                        <div class="search-tabs mb-3">
+                            <button class="search-tab active" data-type="buy" onclick="setSearchType(false)">
+                                <i class="bi bi-house-door"></i> Buy
+                            </button>
+                            <button class="search-tab" data-type="rent" onclick="setSearchType(true)">
+                                <i class="bi bi-key"></i> Rent
+                            </button>
+                        </div>
+
+                        <form asp-controller="Home" asp-action="Search" method="get" class="search-form" id="searchForm">
+                            <input type="hidden" name="isForRent" id="isForRentInput" value="false" />
+
+                            <div class="row g-2">
+                                <div class="col-lg-4 col-md-6">
+                                    <div class="search-input-group">
+                                        <i class="bi bi-geo-alt search-icon"></i>
+                                        <input type="text" name="location" class="form-control search-input" placeholder="Province, District, or Area">
+                                    </div>
+                                </div>
+                                <div class="col-lg-3 col-md-6">
+                                    <div class="search-input-group">
+                                        <i class="bi bi-tag search-icon"></i>
+                                        <select name="propertyType" class="form-select search-input">
+                                            <option value="">Property Type</option>
+                                            <option value="house">House</option>
+                                            <option value="apartment">Apartment</option>
+                                            <option value="condo">Condo</option>
+                                            <option value="villa">Villa</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-lg-2 col-md-6">
+                                    <div class="search-input-group">
+                                        <i class="bi bi-currency-dollar search-icon"></i>
+                                        <select name="priceRange" class="form-select search-input">
+                                            <option value="">Price Range</option>
+                                            <option value="1">< Rs. 50L</option>
+                                            <option value="2">Rs. 50L - 1Cr</option>
+                                            <option value="3">Rs. 1Cr - 2Cr</option>
+                                            <option value="4">Rs. 2Cr+</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-lg-3 col-md-6">
+                                    <button type="submit" class="btn btn-search w-100">
+                                        <i class="bi bi-search"></i> Search Properties
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Advanced Filters Toggle -->
+                            <div class="text-center mt-3">
+                                <button type="button" class="btn-advanced-filters" data-bs-toggle="collapse" data-bs-target="#advancedFilters">
+                                    <i class="bi bi-sliders"></i> Advanced Filters
+                                </button>
+                            </div>
+
+                            <!-- Advanced Filters Section (Collapsed) -->
+                            <div class="collapse mt-3" id="advancedFilters">
+                                <div class="advanced-filters-container">
+                                    <div class="row g-3">
+                                        <div class="col-md-3">
+                                            <label class="form-label">Bedrooms</label>
+                                            <select name="bedrooms" class="form-select">
+                                                <option value="">Any</option>
+                                                <option value="1">1+</option>
+                                                <option value="2">2+</option>
+                                                <option value="3">3+</option>
+                                                <option value="4">4+</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Bathrooms</label>
+                                            <select name="bathrooms" class="form-select">
+                                                <option value="">Any</option>
+                                                <option value="1">1+</option>
+                                                <option value="2">2+</option>
+                                                <option value="3">3+</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Min Area (sqft)</label>
+                                            <input type="number" name="minArea" class="form-control" placeholder="e.g. 1000">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Max Area (sqft)</label>
+                                            <input type="number" name="maxArea" class="form-control" placeholder="e.g. 5000">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="hero-stats" data-aos="fade-up" data-aos-delay="400">
+                        <div class="row text-center">
+                            <div class="col-md-4">
+                                <div class="stat-item">
+                                    <i class="bi bi-building"></i>
+                                    <h3>@Model.Stats.TotalProperties.ToString("N0")+</h3>
+                                    <p>Properties</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-item">
+                                    <i class="bi bi-people"></i>
+                                    <h3>@Model.Stats.HappyCustomers.ToString("N0")+</h3>
+                                    <p>Happy Customers</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-item">
+                                    <i class="bi bi-star"></i>
+                                    <h3>@Model.Stats.AverageRating.ToString("0.0")/5</h3>
+                                    <p>Average Rating</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURED PROPERTIES SECTION -->
+<section class="properties-section py-5">
+    <div class="container">
+        <div class="section-header text-center mb-5" data-aos="fade-up">
+            <h2 class="section-title">Featured Properties</h2>
+            <p class="section-subtitle">Handpicked properties for you</p>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="property-filters text-center mb-4" data-aos="fade-up">
+            <a asp-controller="Home" asp-action="Index" asp-route-filter="all"
+               class="filter-btn @(Model.CurrentFilter == "all" ? "active" : "")" data-filter="all">All</a>
+            <a asp-controller="Home" asp-action="Index" asp-route-filter="sale"
+               class="filter-btn @(Model.CurrentFilter == "sale" ? "active" : "")" data-filter="sale">For Sale</a>
+            <a asp-controller="Home" asp-action="Index" asp-route-filter="rent"
+               class="filter-btn @(Model.CurrentFilter == "rent" ? "active" : "")" data-filter="rent">For Rent</a>
+        </div>
+
+        <!-- Property Cards Grid -->
+        <div class="row g-4">
+            @if (Model.FeaturedHomes.Any())
+            {
+                @foreach (var home in Model.FeaturedHomes)
+                {
+                    <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                        <div class="property-card">
+                            <div class="property-image-wrapper">
+                                @if (!string.IsNullOrEmpty(home.CoverImagePath))
+                                {
+                                    <img src="@home.CoverImagePath" alt="@home.Title" class="property-image">
+                                }
+                                else
+                                {
+                                    <img src="@home.DefaultImage" alt="@home.Title" class="property-image">
+                                }
+                                <div class="property-badges">
+                                    @if (home.IsForRent)
+                                    {
+                                        <span class="badge badge-rent">For Rent</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-sale">For Sale</span>
+                                    }
+                                </div>
+                                <button class="btn-wishlist" onclick="toggleWishlist(@home.Id)">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </div>
+                            <div class="property-content">
+                                <div class="property-price">
+                                    @home.PriceDisplay
+                                </div>
+                                <h3 class="property-title">@home.Title</h3>
+                                <p class="property-location">
+                                    <i class="bi bi-geo-alt"></i> @home.Location
+                                </p>
+                                <div class="property-features">
+                                    <span><i class="bi bi-house"></i> @home.Bedrooms Beds</span>
+                                    <span><i class="bi bi-droplet"></i> @home.Bathrooms Baths</span>
+                                    <span><i class="bi bi-arrows-fullscreen"></i> @home.AreaSize.ToString("N0") sqft</span>
+                                </div>
+                                <div class="property-footer">
+                                    <div class="property-agent">
+                                        @if (!string.IsNullOrEmpty(home.OwnerAvatarUrl))
+                                        {
+                                            <img src="@home.OwnerAvatarUrl" alt="@home.OwnerName" class="agent-avatar">
+                                        }
+                                        else
+                                        {
+                                            <img src="https://i.pravatar.cc/40?u=@home.OwnerName" alt="@home.OwnerName" class="agent-avatar">
+                                        }
+                                        <span>@home.OwnerName</span>
+                                    </div>
+                                    <a asp-controller="Home" asp-action="Details" asp-route-id="@home.Id" class="btn-view-details">View Details</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted">No properties found matching your criteria.</p>
+                </div>
+            }
+        </div>
+
+        <!-- View All Button -->
+        <div class="text-center mt-5" data-aos="fade-up">
+            <a asp-controller="Home" asp-action="SearchResults" class="btn-view-all">
+                View All Properties <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- CTA BANNER SECTION -->
+<section class="cta-banner">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8" data-aos="fade-right">
+                <h2 class="cta-title">Ready to Find Your Dream Home?</h2>
+                <p class="cta-subtitle">Join thousands of happy homeowners who found their perfect property with SmartHomes</p>
+            </div>
+            <div class="col-lg-4 text-lg-end" data-aos="fade-left">
+                <a href="#" class="btn-cta">Get Started Now</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Toggle search type between Buy and Rent
+        function setSearchType(isRent) {
+            document.getElementById('isForRentInput').value = isRent.toString();
+
+            // Update active tab
+            const tabs = document.querySelectorAll('.search-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.closest('.search-tab').classList.add('active');
+        }
+
+        // Wishlist functionality (placeholder)
+        function toggleWishlist(homeId) {
+            // Implement wishlist toggle logic here
+            console.log('Toggle wishlist for home:', homeId);
+            event.target.classList.toggle('active');
+        }
+    </script>
+}
