@@ -25,10 +25,20 @@
         public AppUser? Buyer { get; set; }
 
         public bool IsForRent { get; set; } // true = rent, false = sale
-        public bool IsVerified { get; set; } = false;
+        public HomeStatus Status { get; set; } = HomeStatus.Pending;
+        public string? RejectionReason { get; set; }
+        public DateTime? VerifiedAt { get; set; }
+
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public RentPeriod? RentPeriod { get; set; }
         public ICollection<Rental> RentalHomes { get; set; } = new List<Rental>();
+    }
+    public enum HomeStatus
+    {
+        Pending,
+        Approved,
+        Rejected
     }
 
 }

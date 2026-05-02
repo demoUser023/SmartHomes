@@ -17,6 +17,7 @@ namespace SmartHomes.Controllers
         }
 
         // GET: /Account/Register
+        //Register New User
         [HttpGet]
         public IActionResult Register()
         {
@@ -56,15 +57,13 @@ namespace SmartHomes.Controllers
                 var result = await _userManager.CreateAsync(user, model.Password);
 
                 if (result.Succeeded)
-                {
-                    // Sign in the user after successful registration
+                {                    
                     await _signInManager.SignInAsync(user, isPersistent: false);
 
                     // Redirect to home page
                     return RedirectToAction("Index", "Home");
                 }
-
-                // Add errors to ModelState
+                
                 foreach (var error in result.Errors)
                 {
                     ModelState.AddModelError(string.Empty, error.Description);
@@ -84,7 +83,7 @@ namespace SmartHomes.Controllers
                 return RedirectToAction("Index", "Home");
             }
             
-            return View(new LoginViewModel { Email = "ashish@gmail.com",Password = "Aashish1-"});
+            return View(new LoginViewModel { Email = "admin@smarthomes.com", Password = "Aashish1-"});
         }
 
         // POST: /Account/Login
@@ -95,29 +94,24 @@ namespace SmartHomes.Controllers
             if (ModelState.IsValid)
             {
                 // Find user by email
-                var user = await _userManager.FindByEmailAsync(model.Email);
+                  var user = await _userManager.FindByEmailAsync(model.Email);
 
                 if (user == null)
                 {
                     ModelState.AddModelError(string.Empty, "Invalid email or password");
                     return View(model);
-                }
-
-                // Check if user is active
+                }                
                 if (!user.IsActive)
                 {
                     ModelState.AddModelError(string.Empty, "Your account has been deactivated. Please contact support.");
                     return View(model);
                 }
-
-                // Attempt to sign in
                 var result = await _signInManager.PasswordSignInAsync(
                     user.UserName!,
                     model.Password,
                     model.RememberMe,
                     lockoutOnFailure: true
                 );
-
                 if (result.Succeeded)
                 {
                     // Redirect to return URL or home page
@@ -125,9 +119,11 @@ namespace SmartHomes.Controllers
                     {
                         return Redirect(returnUrl);
                     }
-                    return RedirectToAction("Index", "Home");
+                    if (await _userManager.IsInRoleAsync(user, "Admin"))
+                        return RedirectToAction("Index", "Dashboard", new { area = "Admin" });  
+                    else
+                        return RedirectToAction("Index", "Home");
                 }
-
                 if (result.IsLockedOut)
                 {
                     ModelState.AddModelError(string.Empty, "Your account has been locked due to multiple failed login attempts. Please try again later.");
@@ -146,7 +142,7 @@ namespace SmartHomes.Controllers
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Login", "Account");
         }
     }
 }

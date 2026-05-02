@@ -265,7 +265,7 @@ namespace SmartHomes.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -281,9 +281,6 @@ namespace SmartHomes.Migrations
                     b.Property<bool>("IsSold")
                         .HasColumnType("boolean");
 
-                    b.Property<bool>("IsVerified")
-                        .HasColumnType("boolean");
-
                     b.Property<string>("OwnerId")
                         .IsRequired()
                         .HasColumnType("text");
@@ -295,9 +292,21 @@ namespace SmartHomes.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("RejectionReason")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("RentPeriod")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
@@ -308,6 +317,45 @@ namespace SmartHomes.Migrations
                     b.ToTable("Homes");
                 });
 
+            modelBuilder.Entity("SmartHomes.Models.Domain.Inquiry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("HomeId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SenderEmail")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SenderName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SenderPhone")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HomeId");
+
+                    b.ToTable("Inquiries");
+                });
+
             modelBuilder.Entity("SmartHomes.Models.Domain.Rental", b =>
                 {
                     b.Property<int>("Id")
@@ -316,11 +364,20 @@ namespace SmartHomes.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("EndDate")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<int>("HomeId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Message")
+                        .HasColumnType("text");
 
                     b.Property<string>("OtherPurpose")
                         .HasColumnType("text");
@@ -331,11 +388,11 @@ namespace SmartHomes.Migrations
                     b.Property<int>("Purpose")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("RentPeriod")
+                    b.Property<int>("RentPeriod")
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("StartDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
@@ -419,6 +476,17 @@ namespace SmartHomes.Migrations
                     b.Navigation("Buyer");
 
                     b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("SmartHomes.Models.Domain.Inquiry", b =>
+                {
+                    b.HasOne("SmartHomes.Models.Domain.Home", "Home")
+                        .WithMany()
+                        .HasForeignKey("HomeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Home");
                 });
 
             modelBuilder.Entity("SmartHomes.Models.Domain.Rental", b =>

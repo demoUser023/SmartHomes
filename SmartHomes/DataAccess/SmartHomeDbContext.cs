@@ -11,6 +11,7 @@ namespace SmartHomes.DataAccess
         }
         public DbSet<Home> Homes { get; set; }
         public DbSet<Rental> Rentals { get; set; }
+        public DbSet<Inquiry> Inquiries { get; set; }
 
     }
 }

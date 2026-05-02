@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using SmartHomes.Models.Domain;
+using System.ComponentModel.DataAnnotations;
 namespace SmartHomes.ViewModels;
 public class PostHomeViewModel
 {
@@ -37,4 +38,6 @@ public class PostHomeViewModel
     public bool IsForRent { get; set; }
 
     public IFormFile? Images { get; set; }
+    // Only relevant if IsForRent = true
+    public RentPeriod? RentPeriod { get; set; }
 }

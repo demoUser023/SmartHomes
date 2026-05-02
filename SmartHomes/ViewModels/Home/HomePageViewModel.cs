@@ -1,8 +1,9 @@
-﻿namespace SmartHomes.ViewModels
+﻿namespace SmartHomes.ViewModels.Home
 {
     public class HomePageViewModel
     {
-        public List<HomeCardViewModel> FeaturedHomes { get; set; } = new List<HomeCardViewModel>();
+        public List<HomeCardViewModel> FeaturedRentHomes { get; set; } = new();
+        public List<HomeCardViewModel> FeaturedSaleHomes { get; set; } = new();
         public HomeStatsViewModel Stats { get; set; } = new HomeStatsViewModel();
         public string? CurrentFilter { get; set; } // "all", "sale", "rent"
     }

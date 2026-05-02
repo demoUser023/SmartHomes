@@ -3,6 +3,12 @@
 @{
     ViewData["Title"] = "Edit Profile";
 }
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-warning">
+        @TempData["Error"]
+    </div>
+}
 
 <div class="dashboard-wrapper">
     @await Html.PartialAsync("_DashboardSidebar")

@@ -1,0 +1,200 @@
+@model SmartHomes.ViewModels.Home.SearchResultsViewModel
+
+<link href="~/css/Index.css" rel="stylesheet" />
+
+<section class="hero-section py-4" style="min-height: 200px;">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="hero-text text-center mb-4">
+                        <h1 class="hero-title">Search Results</h1>
+                        <p class="hero-subtitle">
+                            @if (Model.ResultCount == 0)
+                            {
+                                <span>No properties found. Try adjusting your search criteria.</span>
+                            }
+                            else if (Model.ResultCount == 1)
+                            {
+                                <span>Found 1 property for @Model.PropertyTypeDisplay</span>
+                            }
+                            else
+                            {
+                                <span>Found @Model.ResultCount properties for @Model.PropertyTypeDisplay</span>
+                            }
+                        </p>
+                    </div>
+
+                    <!-- REFINE SEARCH BAR -->
+                    <div class="search-container mb-4">
+                        <div class="search-tabs mb-3">
+                            <a href="@Url.Action("Index", "Home")" class="btn btn-outline-light me-2">
+                                <i class="bi bi-arrow-left"></i> Back to Home
+                            </a>
+                        </div>
+
+                        <form asp-controller="Home" asp-action="SearchResults" method="get" class="search-form" id="refineSearchForm" onsubmit="event.preventDefault(); submitSearchForm()">
+                            <input type="hidden" name="isForRent" id="isForRentInput" value="@Model.IsForRent.ToString().ToLower()" />
+
+                            <div class="row g-2">
+                                <div class="col-lg-4 col-md-6">
+                                    <div class="search-input-group">
+                                        <i class="bi bi-geo-alt search-icon"></i>
+                                        <input type="text" name="location" value="@Model.SearchLocation"
+                                               class="form-control search-input" placeholder="Province, District, or Area">
+                                    </div>
+                                </div>
+                                <div class="col-lg-3 col-md-6">
+                                    <div class="search-input-group">
+                                        <i class="bi bi-currency-dollar search-icon"></i>
+                                        <select name="priceRange" class="form-select search-input">
+                                            <option value="">All Price Ranges</option>
+                                            @Html.Raw(Model.SearchPriceRange == "1" ? "<option value=\"1\" selected>< Rs. 50L</option>" : "<option value=\"1\">< Rs. 50L</option>")
+                                            @Html.Raw(Model.SearchPriceRange == "2" ? "<option value=\"2\" selected>Rs. 50L - 1Cr</option>" : "<option value=\"2\">Rs. 50L - 1Cr</option>")
+                                            @Html.Raw(Model.SearchPriceRange == "3" ? "<option value=\"3\" selected>Rs. 1Cr - 2Cr</option>" : "<option value=\"3\">Rs. 1Cr - 2Cr</option>")
+                                            @Html.Raw(Model.SearchPriceRange == "4" ? "<option value=\"4\" selected>Rs. 2Cr+</option>" : "<option value=\"4\">Rs. 2Cr+</option>")
+                                        </select>
+                                    </div>
+                                </div>
+
+                                @if (Model.IsForRent)
+                                {
+                                    <div class="col-lg-2 col-md-6">
+                                        <div class="search-input-group">
+                                            <i class="bi bi-calendar search-icon"></i>
+                                            <select name="rentPeriod" class="form-select search-input">
+                                                <option value="">Any Period</option>
+                                                @Html.Raw(Model.SearchRentPeriod == 1 ? "<option value=\"1\" selected>Monthly</option>" : "<option value=\"1\">Monthly</option>")
+                                                @Html.Raw(Model.SearchRentPeriod == 2 ? "<option value=\"2\" selected>Yearly</option>" : "<option value=\"2\">Yearly</option>")
+                                            </select>
+                                        </div>
+                                    </div>
+                                }
+
+                                <div class="col-lg-3 col-md-6">
+                                    <button type="submit" class="btn btn-search w-100">
+                                        <i class="bi bi-search"></i> Refine
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Advanced Filters Toggle -->
+                            @{
+                                var advancedUsed = Model.SearchBedrooms.HasValue || Model.SearchBathrooms.HasValue
+                                                   || Model.SearchMinArea.HasValue || Model.SearchMaxArea.HasValue
+                                                   || Model.SearchRentPeriod.HasValue;
+                            }
+                            <div class="text-center mt-3">
+                                <button type="button" class="btn-advanced-filters"
+                                        data-bs-toggle="collapse" data-bs-target="#advancedFilters"
+                                        @(advancedUsed ? "aria-expanded=true" : "")>
+                                    <i class="bi bi-sliders"></i> Advanced Filters
+                                </button>
+                            </div>
+
+                            <!-- Advanced Filters Section — auto-expanded if values present -->
+                            <div class="collapse mt-3 @(advancedUsed ? "show" : "")" id="advancedFilters">
+                                <div class="advanced-filters-container">
+                                    <div class="row g-3">
+                                        <div class="col-md-3">
+                                            <label class="form-label">Bedrooms</label>
+                                            <select name="bedrooms" class="form-select">
+                                                <option value="">Any</option>
+                                                @Html.Raw(Model.SearchBedrooms == 1 ? "<option value=\"1\" selected>1+</option>" : "<option value=\"1\">1+</option>")
+                                                @Html.Raw(Model.SearchBedrooms == 2 ? "<option value=\"2\" selected>2+</option>" : "<option value=\"2\">2+</option>")
+                                                @Html.Raw(Model.SearchBedrooms == 3 ? "<option value=\"3\" selected>3+</option>" : "<option value=\"3\">3+</option>")
+                                                @Html.Raw(Model.SearchBedrooms == 4 ? "<option value=\"4\" selected>4+</option>" : "<option value=\"4\">4+</option>")
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Bathrooms</label>
+                                            <select name="bathrooms" class="form-select">
+                                                <option value="">Any</option>
+                                                @Html.Raw(Model.SearchBathrooms == 1 ? "<option value=\"1\" selected>1+</option>" : "<option value=\"1\">1+</option>")
+                                                @Html.Raw(Model.SearchBathrooms == 2 ? "<option value=\"2\" selected>2+</option>" : "<option value=\"2\">2+</option>")
+                                                @Html.Raw(Model.SearchBathrooms == 3 ? "<option value=\"3\" selected>3+</option>" : "<option value=\"3\">3+</option>")
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Min Area (sqft)</label>
+                                            <input type="number" name="minArea" class="form-control"
+                                                   value="@Model.SearchMinArea" placeholder="e.g. 1000">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Max Area (sqft)</label>
+                                            <input type="number" name="maxArea" class="form-control"
+                                                   value="@Model.SearchMaxArea" placeholder="e.g. 5000">
+                                        </div>
+
+                                        @if (Model.IsForRent)
+                                        {
+                                            <div class="col-md-3">
+                                                <label class="form-label">Availability</label>
+                                                <select name="availableOnly" class="form-select">
+                                                    @Html.Raw(Model.SearchAvailableOnly == true ? "<option value=\"true\" selected>Available Only</option>" : "<option value=\"true\">Available Only</option>")
+                                                    @Html.Raw(Model.SearchAvailableOnly == false ? "<option value=\"false\" selected>Show All</option>" : "<option value=\"false\">Show All</option>")
+                                                </select>
+                                            </div>
+                                        }
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SEARCH RESULTS SECTION -->
+<section class="properties-section py-5">
+    <div class="container">
+        @if (Model.ResultCount == 0)
+        {
+            <div class="alert alert-info text-center" role="alert">
+                <i class="bi bi-info-circle"></i>
+                <span>
+                    No properties found matching your criteria.
+                    Try adjusting your filters or browse <a href="@Url.Action("Rent", "Home")">all properties</a>.
+                </span>
+            </div>
+        }
+        else
+        {
+            @await Html.PartialAsync("_PropertyCards", Model.SearchResults)
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function setSearchType(isRent) {
+            document.getElementById('isForRentInput').value = isRent.toString().toLowerCase();
+        }
+
+        function submitSearchForm() {
+            const form = document.getElementById('refineSearchForm');
+            const formData = new FormData(form);
+            const params = new URLSearchParams(formData);
+            const url = `@Url.Action("SearchResults", "Home")?${params.toString()}`;
+
+            window.history.pushState({ path: url }, '', url);
+
+            fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(response => response.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newContent = doc.querySelector('.properties-section');
+                if (newContent) {
+                    document.querySelector('.properties-section').replaceWith(newContent);
+                    if (typeof AOS !== 'undefined') AOS.refresh();
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    </script>
+}

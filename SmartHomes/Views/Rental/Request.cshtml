@@ -1,0 +1,79 @@
+﻿@model SmartHomes.ViewModels.Rental.RentalRequestViewModel
+@using SmartHomes.Models.Domain
+@{
+    ViewData["Title"] = "Request Rental";
+}
+
+<div class="container py-5" style="max-width: 600px;">
+    <div class="card border-0 shadow-sm p-4">
+        <h4 style="font-weight: 700; margin-bottom: 4px;">Request Rental</h4>
+        <p style="color: #64748b; font-size: 14px; margin-bottom: 24px;">
+            @Model.HomeTitle — @($"Rs. {Model.MonthlyPrice:N0}/month")
+        </p>
+
+        <form asp-action="Request" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="HomeId" value="@Model.HomeId" />
+            <input type="hidden" name="HomeTitle" value="@Model.HomeTitle" />
+            <input type="hidden" name="MonthlyPrice" value="@Model.MonthlyPrice" />
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Move-in Date *</label>
+                    <input type="date" name="StartDate" class="form-control"
+                           value="@Model.StartDate.ToString("yyyy-MM-dd")" required />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Expected Move-out Date</label>
+                    <input type="date" name="EndDate" class="form-control"
+                           value="@(Model.EndDate.HasValue? Model.EndDate.Value.ToString("yyyy-MM-dd") : "")" />
+                    <small style="color: #64748b;">Leave empty for open-ended rental</small>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Rent Period *</label>
+                    <select name="RentPeriod" class="form-select">
+                        <option value="1">Monthly</option>
+                        <option value="2">Yearly</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Purpose *</label>
+                    <select name="Purpose" class="form-select" id="purposeSelect">
+                        <option value="1">Living</option>
+                        <option value="2">Office</option>
+                        <option value="3">Sublet</option>
+                        <option value="4">Other</option>
+                    </select>
+                </div>
+                <div class="col-12" id="otherPurposeDiv" style="display:none;">
+                    <label class="form-label">Specify Purpose</label>
+                    <input type="text" name="OtherPurpose" class="form-control"
+                           placeholder="Please specify..." />
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Message to Owner</label>
+                    <textarea name="Message" class="form-control" rows="3"
+                              placeholder="Tell the owner a bit about yourself..."></textarea>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send"></i> Submit Request
+                    </button>
+                    <a asp-controller="Home" asp-action="Details"
+                           asp-route-id="@Model.HomeId" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('purposeSelect').addEventListener('change', function () {
+            document.getElementById('otherPurposeDiv').style.display =
+                this.value === '4' ? 'block' : 'none';
+        });
+    </script>
+}

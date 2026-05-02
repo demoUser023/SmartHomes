@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using SmartHomes.DataAccess;
 using SmartHomes.Extensions;
 using SmartHomes.Models.Domain;
+using SmartHomes.Services;
 using SmartHomes.ViewModels;
 
 namespace SmartHomes.Controllers
@@ -14,12 +15,14 @@ namespace SmartHomes.Controllers
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly SmartHomeDbContext _context;
+        private readonly RentalService _rentalService;
 
         public UserDashboardController(UserManager<AppUser> userManager,
-                                        SmartHomeDbContext context)
+                                        SmartHomeDbContext context,RentalService rentalService)
         {
             _userManager = userManager;
             _context = context;
+            _rentalService = rentalService;
         }
         public IActionResult Index()
         {
@@ -49,7 +52,7 @@ namespace SmartHomes.Controllers
 
         //Post
         //Property
-
+        [ServiceFilter<ProfileCompletionFilter>]
         public IActionResult PostProperty()
         {
             return View(new PostHomeViewModel());
@@ -110,11 +113,12 @@ namespace SmartHomes.Controllers
                 Bathrooms = model.Bathrooms,
                 AreaSize = model.AreaSize,
                 IsForRent = model.IsForRent,
-                IsVerified = false,
+                Status = HomeStatus.Pending,
                 IsSold = false,
                 CreatedAt = DateTime.UtcNow,
                 OwnerId = User.GetUserId(),
-                CoverImagePath = imagePath
+                CoverImagePath = imagePath,
+                RentPeriod = model.IsForRent ? model.RentPeriod : null
             };
 
             _context.Homes.Add(home);
@@ -222,7 +226,108 @@ namespace SmartHomes.Controllers
             return RedirectToAction("MyProfile");
         }
 
+        public async Task<IActionResult> MyProperties()
+        {
+            var userId = User.GetUserId();
 
+            var properties = await _context.Homes
+                .Where(h => h.OwnerId == userId)
+                .OrderByDescending(h => h.CreatedAt)
+                .Select(h => new MyPropertyViewModel
+                {
+                    Id = h.Id,
+                    Title = h.Title,
+                    Location = $"{h.Area}, {h.District}",
+                    Price = h.Price,
+                    IsForRent = h.IsForRent,
+                    Status = h.Status,
+                    RejectionReason = h.RejectionReason,
+                    CreatedAt = h.CreatedAt,
+                    CoverImagePath = h.CoverImagePath
+                })
+                .ToListAsync();
+
+            return View(properties);
+        }
+
+        public async Task<IActionResult> MyInquiries()
+        {
+            var userId = User.GetUserId();
+
+            // Get all inquiries for properties owned by this user
+            var inquiries = await _context.Inquiries
+                .Include(i => i.Home)
+                .Where(i => i.Home.OwnerId == userId)
+                .OrderByDescending(i => i.CreatedAt)
+                .Select(i => new InquiryCardViewModel
+                {
+                    Id = i.Id,
+                    HomeId = i.HomeId,
+                    HomeTitle = i.Home.Title,
+                    SenderName = i.SenderName,
+                    SenderEmail = i.SenderEmail,
+                    SenderPhone = i.SenderPhone,
+                    Message = i.Message,
+                    IsRead = i.IsRead,
+                    CreatedAt = i.CreatedAt
+                })
+                .ToListAsync();
+
+            // Mark all as read
+            var unread = await _context.Inquiries
+                .Where(i => i.Home.OwnerId == userId && !i.IsRead)
+                .ToListAsync();
+
+            unread.ForEach(i => i.IsRead = true);
+            await _context.SaveChangesAsync();
+
+            return View(inquiries);
+        }
+        public async Task<IActionResult> MySentInquiries()
+        {
+            // Match by email since sender might not be logged in
+            var userEmail = User.Identity?.Name;
+
+            var inquiries = await _context.Inquiries
+                .Include(i => i.Home)
+                .Where(i => i.SenderEmail == userEmail)
+                .OrderByDescending(i => i.CreatedAt)
+                .Select(i => new InquiryCardViewModel
+                {
+                    Id = i.Id,
+                    HomeId = i.HomeId,
+                    HomeTitle = i.Home.Title,
+                    Message = i.Message,
+                    IsRead = i.IsRead,
+                    CreatedAt = i.CreatedAt
+                })
+                .ToListAsync();
+
+            return View(inquiries);
+        }
+        // Owner sees incoming rental requests
+        public async Task<IActionResult> MyRentalRequests()
+        {
+            var userId = User.GetUserId();
+            var rentals = await _rentalService.GetOwnerRentalsAsync(userId);
+            return View(rentals);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> MarkAsSold(int id)
+        {
+            var userId = User.GetUserId();
+            var home = await _context.Homes
+                .FirstOrDefaultAsync(h => h.Id == id && h.OwnerId == userId);
+
+            if (home == null) return NotFound();
+
+            home.IsSold = true;
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"'{home.Title}' marked as sold!";
+            return RedirectToAction("MyProperties");
+        }
         // Add more actions here easily:
         // public IActionResult MyProperties() => View();
         // public IActionResult Favorites() => View();

@@ -1,0 +1,32 @@
+﻿@model SmartHomes.Areas.Admin.ViewModels.AdminUserListViewModel
+
+<div class="admin-card">
+    @if (!Model.Users.Any())
+    {
+        <p style="color: var(--admin-text-muted); text-align: center; padding: 40px 0;">
+            No users found.
+        </p>
+    }
+    else
+    {
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Properties Listed</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td style="font-weight: 600;">@user.FullName</td>
+                        <td style="color: var(--admin-text-muted);">@user.Email</td>
+                        <td>@user.PropertyCount</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

@@ -40,17 +40,52 @@
                 </a>
             </li>
 
-            @* Easy to add more menu items - just copy a nav-item block:
             <li class="nav-item @(currentAction == "MyProperties" ? "active" : "")">
                 <a href="@Url.Action("MyProperties", "UserDashboard")" class="nav-link">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
                     </svg>
                     <span class="nav-text">My Properties</span>
                 </a>
             </li>
-            *@
+            <li class="nav-item @(currentAction == "MyInquiries" ? "active" : "")">
+                <a href="@Url.Action("MyInquiries", "UserDashboard")" class="nav-link">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                    <span class="nav-text">My Inquiries</span>
+                </a>
+            </li>
+            <li class="nav-item @(currentAction == "MySentInquiries" ? "active" : "")">
+                <a href="@Url.Action("MySentInquiries", "UserDashboard")" class="nav-link">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                    <span class="nav-text">Sent Inquiries</span>
+                </a>
+            </li>
+            <li class="nav-item @(currentAction == "MyRentals" ? "active" : "")">
+                <a href="@Url.Action("MyRental", "Rental")" class="nav-link">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    <span class="nav-text">My Rentals</span>
+                </a>
+            </li>
+
+            <li class="nav-item @(currentAction == "MyRentalRequests" ? "active" : "")">
+                <a href="@Url.Action("MyRentalRequests", "UserDashboard")" class="nav-link">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    <span class="nav-text">Rental Requests</span>
+                </a>
+            </li>
         </ul>
     </nav>
 </aside>

@@ -1,0 +1,71 @@
+﻿@model IEnumerable<SmartHomes.ViewModels.Home.HomeCardViewModel>
+
+<div class="row g-4">
+    @if (Model.Any())
+    {
+        @foreach (var home in Model)
+        {
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="property-card">
+                    <div class="property-image-wrapper">
+                        <img src="@(home.CoverImagePath ?? home.DefaultImage)"
+                             alt="@home.Title" class="property-image">
+
+                        <div class="property-badges">
+                            @if (home.IsForRent)
+                            {
+                                <span class="badge badge-rent">For Rent</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-sale">For Sale</span>
+                            }
+                        </div>
+
+                        <button class="btn-wishlist" onclick="toggleWishlist(@home.Id)">
+                            <i class="bi bi-heart"></i>
+                        </button>
+                    </div>
+
+                    <div class="property-content">
+                        <div class="property-price">
+                            @home.PriceDisplay
+                        </div>
+
+                        <div class="property-features">
+                            <span>
+                                <i class="bi bi-arrows-fullscreen"></i>
+                                @home.AreaSize.ToString("N0") sqft
+                            </span>
+                        </div>
+
+                        <p class="property-location">
+                            <i class="bi bi-geo-alt"></i>@home.Location
+                        </p>
+
+                        <div class="property-footer">
+                            <div class="property-agent">
+                                <img src="@(home.OwnerAvatarUrl ?? $"https://i.pravatar.cc/40?u={home.OwnerName}")"
+                                     alt="@home.OwnerName"
+                                     class="agent-avatar">
+                                <span>@home.OwnerName</span>
+                            </div>
+
+                            <a asp-controller="Home"
+                               asp-action="Details"
+                               asp-route-id="@home.Id"
+                               class="btn-view-details"
+                               style="text-decoration:none;">-></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12 text-center py-5">
+            <p class="text-muted">No properties found.</p>
+        </div>
+    }
+</div>
