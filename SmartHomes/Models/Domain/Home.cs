@@ -20,6 +20,8 @@
         public int Bathrooms { get; set; }
         public int AreaSize { get; set; }
         public string? CoverImagePath { get; set; }
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
         public bool IsSold { get; set; } = false;
         public string? BuyerId { get; set; } // FK to AppUser who bought
         public AppUser? Buyer { get; set; }

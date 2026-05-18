@@ -83,7 +83,7 @@ namespace SmartHomes.Controllers
                 return RedirectToAction("Index", "Home");
             }
             
-            return View(new LoginViewModel { Email = "admin@smarthomes.com", Password = "Aashish1-"});
+            return View(new LoginViewModel());
         }
 
         // POST: /Account/Login
@@ -93,8 +93,8 @@ namespace SmartHomes.Controllers
         {
             if (ModelState.IsValid)
             {
-                // Find user by email
-                  var user = await _userManager.FindByEmailAsync(model.Email);
+                
+                 var user = await _userManager.FindByEmailAsync(model.Email);
 
                 if (user == null)
                 {

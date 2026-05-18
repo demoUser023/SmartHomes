@@ -11,7 +11,7 @@
                         <img src="@(home.CoverImagePath ?? home.DefaultImage)"
                              alt="@home.Title" class="property-image">
 
-                        <div class="property-badges">
+                        @* <div class="property-badges">
                             @if (home.IsForRent)
                             {
                                 <span class="badge badge-rent">For Rent</span>
@@ -20,11 +20,11 @@
                             {
                                 <span class="badge badge-sale">For Sale</span>
                             }
-                        </div>
+                        </div> *@
 
-                        <button class="btn-wishlist" onclick="toggleWishlist(@home.Id)">
+                        @* <button class="btn-wishlist" onclick="toggleWishlist(@home.Id)">
                             <i class="bi bi-heart"></i>
-                        </button>
+                        </button> *@
                     </div>
 
                     <div class="property-content">
@@ -55,7 +55,7 @@
                                asp-action="Details"
                                asp-route-id="@home.Id"
                                class="btn-view-details"
-                               style="text-decoration:none;">-></a>
+                               style="text-decoration:none;">View Details</a>
                         </div>
                     </div>
                 </div>

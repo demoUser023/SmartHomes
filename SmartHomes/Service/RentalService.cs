@@ -43,7 +43,8 @@ namespace SmartHomes.Services
                 Status = RentalStatus.Pending,
                 CreatedAt = DateTime.UtcNow
             };
-
+            var tenant = await _context.Users.FindAsync(tenantId);
+            rental.AffordabilityScore = ComputeAffordabilityScore(rental, tenant!, home);
             _context.Rentals.Add(rental);
             await _context.SaveChangesAsync();
             return true;
@@ -121,7 +122,8 @@ namespace SmartHomes.Services
                     OtherPurpose = r.OtherPurpose,
                     Message = r.Message,
                     Status = r.Status,
-                    CreatedAt = r.CreatedAt
+                    CreatedAt = r.CreatedAt,
+                    AffordabilityScore = r.AffordabilityScore
                 })
                 .ToListAsync();
         }
@@ -152,9 +154,61 @@ namespace SmartHomes.Services
                     OtherPurpose = r.OtherPurpose,
                     Message = r.Message,
                     Status = r.Status,
-                    CreatedAt = r.CreatedAt
+                    CreatedAt = r.CreatedAt,
+                    AffordabilityScore = r.AffordabilityScore
                 })
                 .ToListAsync();
+        }
+        public int ComputeAffordabilityScore(Rental rental, AppUser tenant, Home home)
+        {
+            int score = 0;
+
+            // Purpose Fit (max 35)
+            score += rental.Purpose switch
+            {
+                RentalPurpose.Living => 35,
+                RentalPurpose.Office => 26,
+                RentalPurpose.Sublet => 14,
+                RentalPurpose.Other => 5,
+                _ => 0
+            };
+
+            // Message Quality (max 35)
+            var message = (rental.Message ?? "").ToLower();
+
+            if (!string.IsNullOrWhiteSpace(message))
+            {
+                // Baseline for writing anything
+                score += 3;
+
+                // Intent keywords (+8)
+                var intentWords = new[] { "looking for", "need", "require", "interested", "searching" };
+                if (intentWords.Any(w => message.Contains(w)))
+                    score += 8;
+
+                // Duration keywords (+8)
+                var durationWords = new[] { "long term", "short term", "months", "years", "permanent" };
+                if (durationWords.Any(w => message.Contains(w)))
+                    score += 8;
+
+                // Personal info keywords (+8)
+                var personalWords = new[] { "family", "couple", "working", "job", "office", "student" };
+                if (personalWords.Any(w => message.Contains(w)))
+                    score += 8;
+
+                // Responsibility keywords (+8)
+                var responsibilityWords = new[] { "maintain", "clean", "careful", "responsible", "quiet", "peaceful" };
+                if (responsibilityWords.Any(w => message.Contains(w)))
+                    score += 8;
+            }
+
+            // Location Proximity (max 30)
+            if (tenant.District == home.District)
+                score += 30;
+            else if (tenant.Province == home.Province)
+                score += 15;
+
+            return score;
         }
     }
 }

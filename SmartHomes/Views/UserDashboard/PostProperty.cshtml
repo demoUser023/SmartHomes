@@ -96,26 +96,34 @@
                 <div class="form-section">
                     <h3 class="form-section-title">Location</h3>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label asp-for="Province" class="form-label"></label>
-                            <input asp-for="Province" class="form-input" placeholder="Bagmati" />
-                            <span asp-validation-for="Province" class="text-danger"></span>
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Province</label>
+                            <input asp-for="Province" id="province" class="form-control" />
                         </div>
 
-                        <div class="form-group">
-                            <label asp-for="District" class="form-label"></label>
-                            <input asp-for="District" class="form-input" placeholder="Kathmandu" />
-                            <span asp-validation-for="District" class="text-danger"></span>
+                        <div class="col-md-4">
+                            <label class="form-label">District</label>
+                            <input asp-for="District" id="district" class="form-control" />
                         </div>
 
-                        <div class="form-group">
-                            <label asp-for="Area" class="form-label"></label>
-                            <input asp-for="Area" class="form-input" placeholder="Basantapur" />
-                            <span asp-validation-for="Area" class="text-danger"></span>
+                        <div class="col-md-4">
+                            <label class="form-label">Area</label>
+                            <input asp-for="Area" id="area" class="form-control" />
                         </div>
                     </div>
                 </div>
+                <div class="card mt-4 shadow-sm">
+                    <div class="card-header fw-bold">
+                        Select Property Location
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="map" style="height: 320px;"></div>
+                    </div>
+                </div>
+
+                <input type="hidden" asp-for="Latitude" id="lat" />
+                <input type="hidden" asp-for="Longitude" id="lng" />
 
                 <!-- ================= PHOTOS ================= -->
                 <div class="form-section">
@@ -157,8 +165,53 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        document.querySelector('[name="IsForRent"]').addEventListener('change', function() {
+                document.querySelector('[name="IsForRent"]').addEventListener('change', function() {
             const rentPeriodGroup = document.getElementById('rentPeriodGroup');
             rentPeriodGroup.style.display = this.value === 'true' ? 'block' : 'none';
-        });</script>
+        });
+
+        var map = L.map('map').setView([27.7172, 85.3240], 13);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        var marker;
+
+        map.on('click', async function (e) {
+            const lat = e.latlng.lat;
+            const lng = e.latlng.lng;
+
+            document.getElementById("lat").value = lat;
+            document.getElementById("lng").value = lng;
+
+            if (marker) map.removeLayer(marker);
+            marker = L.marker([lat, lng]).addTo(map);
+
+            document.getElementById("area").value = "Loading...";
+            document.getElementById("district").value = "";
+            document.getElementById("province").value = "";
+
+            try {
+                const response = await fetch(`/UserDashboard/ReverseGeocode?lat=${lat}&lng=${lng}`);
+                if (!response.ok) throw new Error("API failed");
+
+                const data = await response.json();
+                const address = data.address || {};
+
+                document.getElementById("province").value =
+                    address.state || address.region || "";
+                document.getElementById("district").value =
+                    address.county || address.state_district || "";
+                document.getElementById("area").value =
+                    address.city || address.village || address.town || address.hamlet || "";
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById("area").value = "";
+                alert("Failed to fetch location. Please try again.");
+            }
+        });
+    </script>
+  
 }

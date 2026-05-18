@@ -46,6 +46,7 @@ namespace SmartHomes.ViewModels.Rental
         public string? Message { get; set; }
         public RentalStatus Status { get; set; }
         public DateTime CreatedAt { get; set; }
+        public int AffordabilityScore { get; set; }
 
         public string PriceDisplay => RentPeriod == RentPeriod.Monthly
     ? $"Rs. {Price:N0}/month"

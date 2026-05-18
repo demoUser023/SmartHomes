@@ -17,12 +17,18 @@ namespace SmartHomes.Controllers
         private readonly SmartHomeDbContext _context;
         private readonly RentalService _rentalService;
 
-        public UserDashboardController(UserManager<AppUser> userManager,
-                                        SmartHomeDbContext context,RentalService rentalService)
+        private readonly HomeService _homeService;
+
+        public UserDashboardController(
+            UserManager<AppUser> userManager,
+            SmartHomeDbContext context,
+            RentalService rentalService,
+            HomeService homeService)
         {
             _userManager = userManager;
             _context = context;
             _rentalService = rentalService;
+            _homeService = homeService;
         }
         public IActionResult Index()
         {
@@ -52,7 +58,7 @@ namespace SmartHomes.Controllers
 
         //Post
         //Property
-        [ServiceFilter<ProfileCompletionFilter>]
+        //[ServiceFilter(typeof(ProfileCompletionFilter))]
         public IActionResult PostProperty()
         {
             return View(new PostHomeViewModel());
@@ -64,6 +70,12 @@ namespace SmartHomes.Controllers
         {
             if (!ModelState.IsValid)
                 return View(model);
+
+            if (model.Latitude == null || model.Longitude == null)
+            {
+                ModelState.AddModelError("", "Please select location from map.");
+                return View(model);
+            }
 
             string? imagePath = null;
 
@@ -101,34 +113,29 @@ namespace SmartHomes.Controllers
                 imagePath = "/images/properties/" + uniqueFileName;
             }
 
-            var home = new Home
-            {
-                Title = model.Title,
-                Description = model.Description,
-                Province = model.Province,
-                District = model.District,
-                Area = model.Area,
-                Price = model.Price,
-                Bedrooms = model.Bedrooms,
-                Bathrooms = model.Bathrooms,
-                AreaSize = model.AreaSize,
-                IsForRent = model.IsForRent,
-                Status = HomeStatus.Pending,
-                IsSold = false,
-                CreatedAt = DateTime.UtcNow,
-                OwnerId = User.GetUserId(),
-                CoverImagePath = imagePath,
-                RentPeriod = model.IsForRent ? model.RentPeriod : null
-            };
-
-            _context.Homes.Add(home);
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction("MyProfile");
+            await _homeService.CreateHomeAsync(model, User.GetUserId(), imagePath);
+            return RedirectToAction("MyProperties");
         }
 
+        [HttpGet]
+        public async Task<IActionResult> ReverseGeocode(double lat, double lng)
+        {
+            using var httpClient = new HttpClient();
 
+            // Required by Nominatim
+            httpClient.DefaultRequestHeaders.Add("User-Agent", "SmartHomesApp");
 
+            var url = $"https://nominatim.openstreetmap.org/reverse?lat={lat}&lon={lng}&format=json&accept-language=en";
+
+            var response = await httpClient.GetAsync(url);
+
+            if (!response.IsSuccessStatusCode)
+                return BadRequest("Geocoding failed");
+
+            var json = await response.Content.ReadAsStringAsync();
+
+            return Content(json, "application/json");
+        }
 
         [HttpGet]
         public async Task<IActionResult> EditProfile()
@@ -243,7 +250,8 @@ namespace SmartHomes.Controllers
                     Status = h.Status,
                     RejectionReason = h.RejectionReason,
                     CreatedAt = h.CreatedAt,
-                    CoverImagePath = h.CoverImagePath
+                    CoverImagePath = h.CoverImagePath,
+                    IsSold = h.IsSold,
                 })
                 .ToListAsync();
 

@@ -24,6 +24,7 @@
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ApprovedAt { get; set; }
+        public int AffordabilityScore { get; set; }
     }
 
     public enum RentalPurpose

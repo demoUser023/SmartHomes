@@ -14,6 +14,7 @@ namespace SmartHomes.ViewModels
             public string? RejectionReason { get; set; }
             public DateTime CreatedAt { get; set; }
             public string? CoverImagePath { get; set; }
+        public bool IsSold { get; set; }
 
 
             public string PriceDisplay => $"Rs. {Price:N0}";

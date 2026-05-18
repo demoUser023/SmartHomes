@@ -40,4 +40,6 @@ public class PostHomeViewModel
     public IFormFile? Images { get; set; }
     // Only relevant if IsForRent = true
     public RentPeriod? RentPeriod { get; set; }
+    public double? Latitude { get;  set; }
+    public double? Longitude { get;  set; }
 }

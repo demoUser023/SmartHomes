@@ -108,6 +108,7 @@
                                                 ✕ Rejected
                                             </span>
                                         }
+                                        
 
                                         <div style="margin-top: 8px;">
                                             <span style="font-size: 11px; background: @(p.IsForRent ? "rgba(99,102,241,0.1)" : "rgba(16,185,129,0.1)");
@@ -129,13 +130,23 @@
                                 }
                                 @if (!p.IsForRent && p.Status == HomeStatus.Approved)
                                 {
-                                    <form asp-action="MarkAsSold" asp-controller="UserDashboard" method="post" class="mt-2">
-                                        <input type="hidden" name="id" value="@p.Id" />
-                                        <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                onclick="return confirm('Mark this property as sold? This cannot be undone.')">
-                                            <i class="bi bi-check2-circle"></i> Mark as Sold
-                                        </button>
-                                    </form>
+                                    if (p.IsSold)
+                                    {
+                                        <span style="background: rgba(239,68,68,0.1); color: #ef4444; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">
+                                            SOLD
+                                        </span>
+                                    }
+
+                                    else
+                                    {
+                                        <form asp-action="MarkAsSold" asp-controller="UserDashboard" method="post" class="mt-2">
+                                            <input type="hidden" name="id" value="@p.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            @* onclick="return confirm('Mark this property as sold? This cannot be undone.')"> *@>
+                                                <i class="bi bi-check2-circle"></i> Mark as Sold
+                                            </button>
+                                        </form>
+                                    }
                                 }
                             </div>
                         </div>

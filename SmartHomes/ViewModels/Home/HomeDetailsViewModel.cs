@@ -31,6 +31,8 @@ namespace SmartHomes.ViewModels.Home
 
         // Current rental period if home is for rent
         public RentPeriod? RentPeriod { get; set; }
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
         public List<HomeCardViewModel> Recommendations { get; set; } = new();
 
         // Helpers

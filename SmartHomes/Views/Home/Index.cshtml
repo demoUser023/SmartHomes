@@ -36,7 +36,7 @@
                                 </div>
                                 <div class="col-lg-3 col-md-6">
                                     <div class="search-input-group">
-                                        <i class="bi bi-currency-dollar search-icon"></i>
+                                        <i class="bi bi-currency-rupee search-icon"></i>
                                         <select name="priceRange" class="form-select search-input">
                                             <option value="">All Price Ranges</option>
                                             <option value="1">&lt; Rs. 50L</option>
@@ -129,7 +129,7 @@
                                 <div class="stat-item">
                                     <i class="bi bi-building"></i>
                                     <h3>@Model.Stats.TotalProperties.ToString("N0")+</h3>
-                                    <p>Properties</p>
+                                    <p>Verified Properties</p>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -141,9 +141,9 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="stat-item">
-                                    <i class="bi bi-star"></i>
-                                    <h3>@Model.Stats.AverageRating.ToString("0.0")/5</h3>
-                                    <p>Average Rating</p>
+                                    <i class="bi bi-fire"></i>
+                                    <h3>@Model.Stats.PropertiesClosed.ToString("N0")+</h3>
+                                    <p>Deals Closed</p>
                                 </div>
                             </div>
                         </div>
@@ -159,14 +159,19 @@
     <div class="container">
         <h2>For Sales</h2>
         <partial name="_PropertyCards" model="Model.FeaturedSaleHomes" />
-        <a asp-action="Sale">View All</a>
+        <a asp-action="Sale"
+               style="display: inline-block; margin-top: 12px; padding: 10px 24px; background-color: #007bff; color: #fff; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: 600; transition: background-color 0.2s ease;">
+            View All
+        </a>
 
         <h2>For Rent</h2>
         <partial name="_PropertyCards" model="Model.FeaturedRentHomes" />
-        <a asp-action="Rent">View All</a>
+        <a asp-action="Rent"
+               style="display: inline-block; margin-top: 12px; padding: 10px 24px; background-color: #007bff; color: #fff; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: 600; transition: background-color 0.2s ease;">
+            View All
+        </a>
     </div>
 </section>
-
 <!-- CTA BANNER SECTION -->
 <section class="cta-banner">
     <div class="container">

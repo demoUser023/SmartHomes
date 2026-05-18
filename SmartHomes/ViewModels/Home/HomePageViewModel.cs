@@ -36,6 +36,6 @@
     {
         public int TotalProperties { get; set; }
         public int HappyCustomers { get; set; }
-        public decimal AverageRating { get; set; }
+        public decimal PropertiesClosed { get; set; }
     }
 }

@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using SmartHomes.DataAccess;
 using SmartHomes.Models;
 using SmartHomes.Models.Domain;
-using SmartHomes.ViewModels;
 using SmartHomes.ViewModels.Home;
 using System.Diagnostics;
 
@@ -24,18 +23,20 @@ namespace SmartHomes.Controllers
 
             var rentHomes = await _context.Homes
                 .Include(h => h.Owner)
-                .Where(h => h.Status == HomeStatus.Approved && h.IsForRent && !h.IsSold)
+                .Where(h => h.Status == HomeStatus.Approved && h.IsForRent && !h.IsSold
+                && !_context.Rentals.Any(r => r.HomeId == h.Id && r.Status == RentalStatus.Booked))
                 .OrderByDescending(h => h.CreatedAt)
-                .Take(8)
+                .Take(4)
                 .ToListAsync();
 
             viewModel.FeaturedRentHomes = rentHomes.Select(MapToCard).ToList();
 
             var saleHomes = await _context.Homes
                 .Include(h => h.Owner)
-                .Where(h => h.Status == HomeStatus.Approved && !h.IsForRent && !h.IsSold)
+                .Where(h => h.Status == HomeStatus.Approved && !h.IsForRent && !h.IsSold
+                && !_context.Rentals.Any(r => r.HomeId == h.Id && r.Status == RentalStatus.Booked))
                 .OrderByDescending(h => h.CreatedAt)
-                .Take(8)
+                .Take(4)
                 .ToListAsync();
 
             viewModel.FeaturedSaleHomes = saleHomes.Select(MapToCard).ToList();
@@ -44,7 +45,8 @@ namespace SmartHomes.Controllers
             {
                 TotalProperties = await _context.Homes.CountAsync(h => h.Status == HomeStatus.Approved),
                 HappyCustomers = await _context.Users.CountAsync(),
-                AverageRating = 4.8m
+                PropertiesClosed = await _context.Homes
+    .CountAsync(h => h.IsSold && h.Status == HomeStatus.Approved)
             };
 
             return View(viewModel);
@@ -54,7 +56,8 @@ namespace SmartHomes.Controllers
         {
             var homes = await _context.Homes
                 .Include(h => h.Owner)
-                .Where(h => h.Status == HomeStatus.Approved && h.IsForRent && !h.IsSold)
+                .Where(h => h.Status == HomeStatus.Approved && h.IsForRent && !h.IsSold
+                && !_context.Rentals.Any(r => r.HomeId == h.Id && r.Status == RentalStatus.Booked))
                 .OrderByDescending(h => h.CreatedAt)
                 .ToListAsync();
 
@@ -118,7 +121,9 @@ namespace SmartHomes.Controllers
                 ImagePaths = home.CoverImagePath,
                 RentPeriod = home.RentPeriod,
                 RentalStatus = rental?.Status.ToString() ?? "Available",
-                Recommendations = recommendations.Select(MapToCard).ToList()
+                Recommendations = recommendations.Select(MapToCard).ToList(),
+                Latitude = home.Latitude,
+                Longitude = home.Longitude,
             };
 
             return View(vm);
@@ -140,8 +145,8 @@ namespace SmartHomes.Controllers
         }
 
         public async Task<IActionResult> SearchResults(string location, string priceRange,
-                                                       int? bedrooms, int? bathrooms, int? minArea, int? maxArea, 
-                                                       bool isForRent = false,int? rentPeriod = null, bool? availableOnly = true)
+                                                       int? bedrooms, int? bathrooms, int? minArea, int? maxArea,
+                                                       bool isForRent = false, int? rentPeriod = null, bool? availableOnly = true)
         {
             var query = _context.Homes
                 .Include(h => h.Owner)
@@ -249,7 +254,8 @@ namespace SmartHomes.Controllers
         public async Task<IActionResult> SearchDebug()
         {
             var all = await _context.Homes.Include(h => h.Owner).ToListAsync();
-            var summary = all.Select(h => new {
+            var summary = all.Select(h => new
+            {
                 h.Id,
                 h.Title,
                 h.Status,

@@ -19,9 +19,9 @@ builder.Services.AddDbContext<SmartHomeDbContext>(options =>
 builder.Services.AddIdentity<AppUser, IdentityRole>()
                 .AddEntityFrameworkStores<SmartHomeDbContext>();
 
-//FIlter
-builder.Services.AddScoped<ProfileCompletionFilter>();
+builder.Services.AddScoped<HomeService>();
 builder.Services.AddScoped<RentalService>();
+//builder.Services.AddScoped<ProfileCompletionFilter>();
 
 
 var app = builder.Build();
